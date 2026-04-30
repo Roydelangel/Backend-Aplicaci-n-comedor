@@ -27,6 +27,10 @@ def create_menu(schedule: str, menu_items: list):
     if not menu_items:
         raise BadRequest400APIException("El menú debe contener al menos un ítem.")
 
+    today = now().date()
+    if Menu.objects.filter(schedule=schedule, created_at=today).exists():
+        raise BadRequest400APIException(f"Ya existe un menú para el horario '{schedule}' en el día de hoy.")
+
     menu = Menu.objects.create(schedule=schedule)
 
     for item in menu_items:
@@ -42,7 +46,9 @@ def update_menu(menu_id: int, schedule: str = None, menu_items: list = None):
     except Menu.DoesNotExist:
         raise NotFound404APIException(f"Menú con id {menu_id} no encontrado")
 
-    if schedule:
+    if schedule and schedule != menu.schedule:
+        if Menu.objects.filter(schedule=schedule, created_at=menu.created_at).exclude(id=menu.id).exists():
+            raise BadRequest400APIException(f"Ya existe un menú para el horario '{schedule}' en la fecha {menu.created_at}.")
         menu.schedule = schedule
 
     if menu_items is not None:

@@ -8,10 +8,11 @@ from core.user.models import User
 
 class TicketSerializer(serializers.ModelSerializer):
     menu = MenuSerializer()
+    user = serializers.StringRelatedField()
 
     class Meta:
         model = Ticket
-        fields = "__all__"
+        fields = ["id", "ticket", "user", "menu", "used", "created_at"]
 
 
 class CreateTicketSerializer(serializers.Serializer):

@@ -10,11 +10,10 @@ class MenuItemSerializer(serializers.ModelSerializer):
 
 class MenuSerializer(serializers.ModelSerializer):
     menu_items = MenuItemSerializer(many=True, read_only=True)
-    created_by = serializers.StringRelatedField()
 
     class Meta:
         model = Menu
-        fields = ["id", "schedule", "total_price", "menu_items", "created_at", "created_by"]
+        fields = ["id", "schedule", "total_price", "menu_items", "created_at"]
 
 
 class CreateMenuSerializer(serializers.Serializer):
